@@ -11,7 +11,8 @@ public record BookDto(
     String publisher,
     String publishedDate,
     String description,
-    String isbn13
+    String isbn13,
+    String imageLink
 ) {
 
     public static BookDto of(BookEntity book) {
@@ -21,7 +22,8 @@ public record BookDto(
             book.getPublisher(),
             book.getPublishedDate(),
             book.getDescription(),
-            book.getIsbn13()
+            book.getIsbn13(),
+            book.getImageLink()
         );
     }
 }

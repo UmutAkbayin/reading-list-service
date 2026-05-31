@@ -41,6 +41,7 @@ public class BookService {
             .publishedDate(googleBook.volumeInfo().publishedDate())
             .description(googleBook.volumeInfo().description())
             .isbn13(isbn)
+            .imageLink(googleBook.volumeInfo().imageLinks().thumbnail())
             .build();
         bookRepository.save(bookEntity);
         return Optional.of(BookDto.of(bookEntity));

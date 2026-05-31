@@ -38,10 +38,9 @@ public class BookEntity {
     private List<String> authors;
 
     private String publisher;
-
     private String publishedDate;
     private String description;
-
     private String isbn13;
+    private String imageLink;
 
 }

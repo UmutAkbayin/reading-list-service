@@ -18,13 +18,16 @@ public record GoogleBooksSearchResponse(
             String publisher,
             String publishedDate,
             String description,
-            List<IndustryIdentifier> industryIdentifiers) {
+            List<IndustryIdentifier> industryIdentifiers,
+            ImageLinks imageLinks) {
 
             public record IndustryIdentifier(
 
                 String type,
                 String identifier
             ) { }
+
+            public record ImageLinks(String thumbnail) { }
         }
     }
 }
