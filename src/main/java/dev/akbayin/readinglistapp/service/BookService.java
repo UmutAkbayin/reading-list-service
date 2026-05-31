@@ -30,7 +30,7 @@ public class BookService {
             return Optional.of(BookDto.of(book.get()));
         }
         var googleBooksResponse = fetchFromGoogleBook(isbn);
-        if (googleBooksResponse.items().isEmpty()) {
+        if (googleBooksResponse == null || googleBooksResponse.items().isEmpty()) {
             return Optional.empty();
         }
         var googleBook = googleBooksResponse.items().getFirst();
