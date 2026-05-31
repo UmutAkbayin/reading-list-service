@@ -1,0 +1,59 @@
+package dev.akbayin.readinglistapp.service;
+
+import dev.akbayin.readinglistapp.config.GoogleBooksProperties;
+import dev.akbayin.readinglistapp.dto.BookDto;
+import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse;
+import dev.akbayin.readinglistapp.entity.BookEntity;
+import dev.akbayin.readinglistapp.repository.BookRepository;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BookService {
+
+    private static final Logger log = LoggerFactory.getLogger(BookService.class);
+
+    private final RestClient openLibraryRestClient;
+    private final GoogleBooksProperties googleBooksProperties;
+    private final BookRepository bookRepository;
+
+    public Optional<BookDto> searchBookByIsbn13(String isbn) {
+        log.info("Searching Google Books for ISBN: {}", isbn);
+        Optional<BookEntity> book = bookRepository.findByIsbn13(isbn);
+        if (book.isPresent()) {
+            return Optional.of(BookDto.of(book.get()));
+        }
+        var googleBooksResponse = fetchFromGoogleBook(isbn);
+        if (googleBooksResponse.items().isEmpty()) {
+            return Optional.empty();
+        }
+        var googleBook = googleBooksResponse.items().getFirst();
+        var bookEntity = BookEntity.builder()
+            .title(googleBook.volumeInfo().title())
+            .authors(googleBook.volumeInfo().authors())
+            .publisher(googleBook.volumeInfo().publisher())
+            .publishedDate(googleBook.volumeInfo().publishedDate())
+            .description(googleBook.volumeInfo().description())
+            .isbn13(isbn)
+            .build();
+        bookRepository.save(bookEntity);
+        return Optional.of(BookDto.of(bookEntity));
+    }
+
+    private GoogleBooksSearchResponse fetchFromGoogleBook(String isbn) {
+        return openLibraryRestClient.get()
+            .uri(uriBuilder -> uriBuilder
+                .path("/books/v1/volumes")
+                .queryParam("q", "isbn:" + isbn)
+                .queryParam("key", googleBooksProperties.apiKey())
+                .build())
+            .retrieve()
+            .body(GoogleBooksSearchResponse.class);
+    }
+}
