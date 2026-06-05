@@ -13,7 +13,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public void register(String username, String password) {
+    public void createUser(String username, String password) {
         userRepository.save(User.builder()
             .username(username)
             .password(passwordEncoder.encode(password))

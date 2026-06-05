@@ -19,7 +19,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<Void> register(@RequestBody RegisterRequest request) {
-        userService.register(request.username(), request.password());
+        userService.createUser(request.username(), request.password());
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }
