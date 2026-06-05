@@ -2,6 +2,7 @@ package dev.akbayin.readinglistapp.controller;
 
 import dev.akbayin.readinglistapp.dto.BookDto;
 import dev.akbayin.readinglistapp.service.BookService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,13 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/books")
+@RequiredArgsConstructor
 public class BookController {
 
     private final BookService bookService;
-
-    public BookController(BookService bookService) {
-        this.bookService = bookService;
-    }
 
     @GetMapping("/isbn/{isbn}")
     public ResponseEntity<BookDto> searchBookByIsbn(
