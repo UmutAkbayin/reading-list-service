@@ -42,5 +42,4 @@ public class BookEntity {
     private String description;
     private String isbn13;
     private String imageLink;
-
 }
