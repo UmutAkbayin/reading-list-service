@@ -29,7 +29,7 @@ public class BookController {
 
     @GetMapping("/{isbn}")
     public ResponseEntity<BookResponse> getBookByIsbn(
-        @PathVariable @Pattern(regexp = "\\d{13}") String isbn) {
+        @PathVariable @Pattern(regexp = "\\d{13}", message = "ISBN must be exactly 13 digits") String isbn) {
         return bookService.getBookByIsbn(isbn)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
