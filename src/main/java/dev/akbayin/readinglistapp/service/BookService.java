@@ -1,17 +1,21 @@
 package dev.akbayin.readinglistapp.service;
 
 import dev.akbayin.readinglistapp.config.GoogleBooksProperties;
-import dev.akbayin.readinglistapp.dto.BookDto;
+import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
+import dev.akbayin.readinglistapp.exception.ExternalServiceException;
 import dev.akbayin.readinglistapp.repository.BookRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,14 +27,23 @@ public class BookService {
     private final GoogleBooksProperties googleBooksProperties;
     private final BookRepository bookRepository;
 
-    public Optional<BookDto> searchBookByIsbn13(String isbn) {
+    public List<BookResponse> getBooks() {
+        var books = bookRepository
+            .findAll()
+            .stream()
+            .map(bookEntity -> BookResponse.of(bookEntity))
+            .collect(Collectors.toList());
+        return books;
+    }
+
+    public Optional<BookResponse> getBookByIsbn(String isbn) {
         log.info("Searching Google Books for ISBN: {}", isbn);
         Optional<BookEntity> book = bookRepository.findByIsbn13(isbn);
         if (book.isPresent()) {
-            return Optional.of(BookDto.of(book.get()));
+            return Optional.of(BookResponse.of(book.get()));
         }
         var googleBooksResponse = fetchFromGoogleBook(isbn);
-        if (googleBooksResponse == null || googleBooksResponse.items().isEmpty()) {
+        if (googleBooksResponse == null || googleBooksResponse.items() == null || googleBooksResponse.items().isEmpty()) {
             return Optional.empty();
         }
         var googleBook = googleBooksResponse.items().getFirst();
@@ -44,17 +57,21 @@ public class BookService {
             .imageLink(googleBook.volumeInfo().imageLinks().thumbnail())
             .build();
         bookRepository.save(bookEntity);
-        return Optional.of(BookDto.of(bookEntity));
+        return Optional.of(BookResponse.of(bookEntity));
     }
 
     private GoogleBooksSearchResponse fetchFromGoogleBook(String isbn) {
-        return openLibraryRestClient.get()
-            .uri(uriBuilder -> uriBuilder
-                .path("/books/v1/volumes")
-                .queryParam("q", "isbn:" + isbn)
-                .queryParam("key", googleBooksProperties.apiKey())
-                .build())
-            .retrieve()
-            .body(GoogleBooksSearchResponse.class);
+        try {
+            return openLibraryRestClient.get()
+                .uri(uriBuilder -> uriBuilder
+                    .path("/books/v1/volumes")
+                    .queryParam("q", "isbn:" + isbn)
+                    .queryParam("key", googleBooksProperties.apiKey())
+                    .build())
+                .retrieve()
+                .body(GoogleBooksSearchResponse.class);
+        } catch (RestClientException e) {
+            throw new ExternalServiceException("No Book found for that ISBN", e);
+        }
     }
 }
