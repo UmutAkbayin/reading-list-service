@@ -8,6 +8,10 @@ public record GoogleBooksSearchResponse(
     @JsonProperty("items") List<GoogleBookItem> items
 ) {
 
+    public GoogleBooksSearchResponse {
+        items = items == null ? List.of() : items;
+    }
+
     public record GoogleBookItem(
         VolumeInfo volumeInfo
     ) {
