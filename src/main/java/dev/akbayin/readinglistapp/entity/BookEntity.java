@@ -19,6 +19,7 @@ import dev.akbayin.readinglistapp.dto.BookRequest;
 import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse.GoogleBookItem.VolumeInfo;
 
 import java.util.List;
+import java.util.Optional;
 
 @Builder(toBuilder = true)
 @Entity
@@ -66,7 +67,9 @@ public class BookEntity {
             .publishedDate(volumeInfo.publishedDate())
             .description(volumeInfo.description())
             .isbn13(isbn13)
-            .imageLink(volumeInfo.imageLinks().thumbnail())
+            .imageLink(Optional.ofNullable(volumeInfo.imageLinks())
+                .map(VolumeInfo.ImageLinks::thumbnail)
+                .orElse(null))
             .build();
     }
 }
