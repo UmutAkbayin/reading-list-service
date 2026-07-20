@@ -5,7 +5,7 @@ import dev.akbayin.readinglistapp.entity.BookEntity;
 
 import java.util.List;
 
-public record BookDto(
+public record BookResponse(
     String title,
     List<String> authors,
     String publisher,
@@ -15,8 +15,8 @@ public record BookDto(
     String imageLink
 ) {
 
-    public static BookDto of(BookEntity book) {
-        return new BookDto(
+    public static BookResponse of(BookEntity book) {
+        return new BookResponse(
             book.getTitle(),
             book.getAuthors(),
             book.getPublisher(),
