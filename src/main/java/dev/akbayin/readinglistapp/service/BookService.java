@@ -1,11 +1,13 @@
 package dev.akbayin.readinglistapp.service;
 
 import dev.akbayin.readinglistapp.config.GoogleBooksProperties;
+import dev.akbayin.readinglistapp.dto.BookRequest;
 import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
 import dev.akbayin.readinglistapp.exception.ExternalServiceException;
 import dev.akbayin.readinglistapp.repository.BookRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,15 +49,7 @@ public class BookService {
             return Optional.empty();
         }
         var googleBook = googleBooksResponse.items().getFirst();
-        var bookEntity = BookEntity.builder()
-            .title(googleBook.volumeInfo().title())
-            .authors(googleBook.volumeInfo().authors())
-            .publisher(googleBook.volumeInfo().publisher())
-            .publishedDate(googleBook.volumeInfo().publishedDate())
-            .description(googleBook.volumeInfo().description())
-            .isbn13(isbn)
-            .imageLink(googleBook.volumeInfo().imageLinks().thumbnail())
-            .build();
+        var bookEntity = BookEntity.of(googleBook.volumeInfo(), isbn);
         bookRepository.save(bookEntity);
         return Optional.of(BookResponse.of(bookEntity));
     }
@@ -73,5 +67,11 @@ public class BookService {
         } catch (RestClientException e) {
             throw new ExternalServiceException("Google Books API is not responding", e);
         }
+    }
+
+    public BookResponse createBook(@Valid BookRequest request) {
+        BookEntity book = BookEntity.of(request);
+        bookRepository.save(book);
+        return BookResponse.of(book);
     }
 }
