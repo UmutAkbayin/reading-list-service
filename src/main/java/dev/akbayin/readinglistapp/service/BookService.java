@@ -44,14 +44,15 @@ public class BookService {
         if (book.isPresent()) {
             return Optional.of(BookResponse.of(book.get()));
         }
-        var googleBooksResponse = fetchFromGoogleBook(isbn);
-        if (googleBooksResponse == null || googleBooksResponse.items() == null || googleBooksResponse.items().isEmpty()) {
-            return Optional.empty();
-        }
-        var googleBook = googleBooksResponse.items().getFirst();
-        var bookEntity = BookEntity.of(googleBook.volumeInfo(), isbn);
-        bookRepository.save(bookEntity);
-        return Optional.of(BookResponse.of(bookEntity));
+        return Optional.ofNullable(fetchFromGoogleBook(isbn))
+            .map(GoogleBooksSearchResponse::items)
+            .filter(items -> !items.isEmpty())
+            .map(List::getFirst)
+            .map(googleBook -> {
+                var bookEntity = BookEntity.of(googleBook.volumeInfo(), isbn);
+                bookRepository.save(bookEntity);
+                return BookResponse.of(bookEntity);
+            });
     }
 
     private GoogleBooksSearchResponse fetchFromGoogleBook(String isbn) {
