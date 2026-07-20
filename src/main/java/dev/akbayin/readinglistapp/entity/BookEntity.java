@@ -15,6 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import dev.akbayin.readinglistapp.dto.BookRequest;
+import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse.GoogleBookItem.VolumeInfo;
+
 import java.util.List;
 
 @Builder(toBuilder = true)
@@ -42,4 +45,28 @@ public class BookEntity {
     private String description;
     private String isbn13;
     private String imageLink;
+
+    public static BookEntity of(BookRequest request) {
+        return BookEntity.builder()
+            .title(request.title())
+            .authors(request.authors())
+            .publisher(request.publisher())
+            .publishedDate(request.publishedDate())
+            .description(request.description())
+            .isbn13(request.isbn13())
+            .imageLink(request.imageLink())
+            .build();
+    }
+
+    public static BookEntity of(VolumeInfo volumeInfo, String isbn13) {
+        return BookEntity.builder()
+            .title(volumeInfo.title())
+            .authors(volumeInfo.authors())
+            .publisher(volumeInfo.publisher())
+            .publishedDate(volumeInfo.publishedDate())
+            .description(volumeInfo.description())
+            .isbn13(isbn13)
+            .imageLink(volumeInfo.imageLinks().thumbnail())
+            .build();
+    }
 }
