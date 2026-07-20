@@ -71,7 +71,7 @@ public class BookService {
                 .retrieve()
                 .body(GoogleBooksSearchResponse.class);
         } catch (RestClientException e) {
-            throw new ExternalServiceException("No Book found for that ISBN", e);
+            throw new ExternalServiceException("Google Books API is not responding", e);
         }
     }
 }
