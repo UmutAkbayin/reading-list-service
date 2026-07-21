@@ -1,6 +1,5 @@
 package dev.akbayin.readinglistapp.service;
 
-import dev.akbayin.readinglistapp.dto.BookRequest;
 import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
@@ -18,6 +17,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.ISBN;
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookEntity;
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultGoogleBookItem;
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookRequest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -25,33 +28,17 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class BookServiceTest {
-
-    private final static String ISBN = "9780132350884";
-
     @Mock
     BookRepository bookRepository;
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
-    RestClient openLibraryRestClient;
+    RestClient restClient;
 
     @InjectMocks
     BookService bookService;
 
-    private static BookEntity defaultBookEntity() {
-        return BookEntity.builder()
-            .id(1L)
-            .title("Clean Code")
-            .authors(List.of("Robert C. Martin"))
-            .publisher("Pearson")
-            .publishedDate("2008-08-01")
-            .description("A handbook of agile software craftsmanship")
-            .isbn13(ISBN)
-            .imageLink("https://example.com/cover.jpg")
-            .build();
-    }
-
     @Test
-    void getBooks_withNoBooks_shouldReturnEmptyListByIsbn() {
+    void getBooks_withNoBooks_shouldReturnEmptyList() {
         when(bookRepository.findAll()).thenReturn(List.of());
 
         var books = bookService.getBooks();
@@ -75,7 +62,7 @@ class BookServiceTest {
     @Test
     void getBookByIsbn_whenGoogleReturnsNoItems_returnsEmpty() {
         when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
-        when(openLibraryRestClient.get()
+        when(restClient.get()
             .uri(any(Function.class))
             .retrieve()
             .body(GoogleBooksSearchResponse.class))
@@ -100,26 +87,13 @@ class BookServiceTest {
 
     @Test
     void getBookByIsbn_whenGoogleApiEntry_returnBook() {
-        var industryIdentifier = new GoogleBooksSearchResponse.GoogleBookItem.VolumeInfo.IndustryIdentifier(
-            "ISBN_13",
-            ISBN
-        );
-        var volumeInfo = new GoogleBooksSearchResponse.GoogleBookItem.VolumeInfo(
-            "Clean Code",
-            List.of("Robert C. Martin"),
-            "Pearson",
-            "2008-08-01",
-            "A handbook of agile software craftsmanship",
-            List.of(industryIdentifier),
-            new GoogleBooksSearchResponse.GoogleBookItem.VolumeInfo.ImageLinks("https://example.com/cover.jpg")
-        );
-        var googleBookItem = new GoogleBooksSearchResponse.GoogleBookItem(volumeInfo);
+        var googleBookItem = defaultGoogleBookItem();
 
         var book = defaultBookEntity();
         var bookDto = BookResponse.of(book);
 
         when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
-        when(openLibraryRestClient.get()
+        when(restClient.get()
             .uri(any(Function.class))
             .retrieve()
             .body(GoogleBooksSearchResponse.class))
@@ -132,15 +106,7 @@ class BookServiceTest {
 
     @Test
     void createBook_whenValidRequest_saveBook() {
-        var bookRequest = new BookRequest(
-            "Clean Code",
-            List.of("Robert C. Martin"),
-            "Pearson",
-            "2008-08-01",
-            "A handbook of agile software craftsmanship",
-            ISBN,
-            "https://example.com/cover.jpg"
-        );
+        var bookRequest = defaulterBookRequest();
         var result = bookService.createBook(bookRequest);
 
         assertThat(result).isEqualTo(BookResponse.of(BookEntity.of(bookRequest)));
