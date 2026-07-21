@@ -18,7 +18,9 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.web.servlet.support.WebContentGenerator;
 
 import java.util.List;
+import java.util.Optional;
 
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.ISBN;
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookEntity;
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookRequest;
 import static org.mockito.Mockito.when;
@@ -86,5 +88,34 @@ class BookControllerTest {
             .exchange()
             .expectStatus()
             .isCreated();
+    }
+
+    @Test
+    void getBookByIsbn_whenFound_returnsOkAnonymously() {
+        var bookResponse = BookResponse.of(defaultBookEntity());
+        when(bookService.getBookByIsbn(ISBN)).thenReturn(Optional.of(bookResponse));
+
+        restTestClient.get().uri("/api/books/{isbn}", ISBN)
+            .exchange()
+            .expectStatus()
+            .isOk();
+    }
+
+    @Test
+    void getBookByIsbn_whenNotFound_returnsNotFoundAnonymously() {
+        when(bookService.getBookByIsbn(ISBN)).thenReturn(Optional.empty());
+
+        restTestClient.get().uri("/api/books/{isbn}", ISBN)
+            .exchange()
+            .expectStatus()
+            .isNotFound();
+    }
+
+    @Test
+    void getBookByIsbn_whenIsbnInvalid_returnsBadRequest() {
+        restTestClient.get().uri("/api/books/{isbn}", "not-an-isbn")
+            .exchange()
+            .expectStatus()
+            .isBadRequest();
     }
 }
