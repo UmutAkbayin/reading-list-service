@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +40,12 @@ public class ReadingListController {
             .buildAndExpand(created.book().isbn13())
             .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @DeleteMapping("{isbn}")
+    public ResponseEntity<Void> removeBook(Authentication authentication, @PathVariable String isbn) {
+        userBookService.removeBook(authentication.getName(), isbn);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
