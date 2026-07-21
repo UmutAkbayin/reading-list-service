@@ -19,10 +19,9 @@ create table if not exists users
 (
     id       BIGSERIAL primary key,
     username VARCHAR(255) not null unique,
-    password VARCHAR(255) not null
+    password VARCHAR(255) not null,
+    role     VARCHAR(50) not null default 'USER'
 );;
-
-alter table users add column if not exists role VARCHAR(50) not null default 'USER';;
 
 create table if not exists user_books
 (
