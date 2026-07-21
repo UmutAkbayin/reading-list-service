@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface UserBooksRepository extends JpaRepository<UserBook, Long> {
+public interface UserBookRepository extends JpaRepository<UserBook, Long> {
     List<UserBook> findByUserId(Long userId);
-    List<UserBook> findByUserIdAndStatus(Long bookId, ReadingStatus status);
+    List<UserBook> findByUserIdAndStatus(Long userId, ReadingStatus status);
+    List<UserBook> findByUserUsername(String username);
+    void deleteByUserUsername(String username);
 }
