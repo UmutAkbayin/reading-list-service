@@ -1,26 +1,49 @@
 package dev.akbayin.readinglistapp.controller;
 
 import dev.akbayin.readinglistapp.dto.UserBookRequest;
-import dev.akbayin.readinglistapp.service.UserBooksService;
+import dev.akbayin.readinglistapp.dto.UserBookResponse;
+import dev.akbayin.readinglistapp.service.UserBookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/reading-list")
 @RequiredArgsConstructor
 public class ReadingListController {
 
-    private final UserBooksService userBooksService;
+    private final UserBookService userBookService;
+
+    @GetMapping
+    public ResponseEntity<List<UserBookResponse>> getBookList(Authentication auth) {
+        var bookList = userBookService.getBookList(auth.getName());
+        return ResponseEntity.ok(bookList);
+    }
 
     @PostMapping
-    public ResponseEntity<Void> addBook(Authentication auth, @RequestBody UserBookRequest request) {
-        userBooksService.addBook(auth.getName(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<UserBookResponse> addBook(Authentication auth, @RequestBody UserBookRequest request) {
+        UserBookResponse created = userBookService.addBook(auth.getName(), request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+            .path("/{isbn}")
+            .buildAndExpand(created.book().isbn13())
+            .toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> clearList(Authentication auth) {
+        userBookService.clearList(auth.getName());
+        return ResponseEntity.noContent().build();
     }
 }
