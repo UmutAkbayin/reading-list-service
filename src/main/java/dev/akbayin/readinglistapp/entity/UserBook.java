@@ -1,5 +1,6 @@
 package dev.akbayin.readinglistapp.entity;
 
+import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -41,4 +42,13 @@ public class UserBook {
     private ReadingStatus status;
 
     private Integer rating;
+
+    public static UserBook of(User user, BookEntity book,  UserBookRequest request) {
+        return UserBook.builder()
+            .book(book)
+            .user(user)
+            .status(request.readingStatus())
+            .rating(request.rating())
+            .build();
+    }
 }
