@@ -1,12 +1,17 @@
 package dev.akbayin.readinglistapp.controller;
 
+import dev.akbayin.readinglistapp.config.SecurityConfig;
 import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
+import dev.akbayin.readinglistapp.repository.UserRepository;
 import dev.akbayin.readinglistapp.service.BookService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -14,10 +19,13 @@ import org.springframework.web.servlet.support.WebContentGenerator;
 
 import java.util.List;
 
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookEntity;
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookRequest;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(BookController.class)
 @AutoConfigureRestTestClient
+@Import(SecurityConfig.class)
 class BookControllerTest {
 
     @Autowired
@@ -25,12 +33,16 @@ class BookControllerTest {
 
     @MockitoBean
     BookService bookService;
+    @MockitoBean
+    UserRepository userRepository;
+    @MockitoBean
+    JwtDecoder jwtDecoder;
     @Autowired
     private WebContentGenerator webContentGenerator;
 
     @Test
     @WithMockUser(username = "user", password = "password")
-    void getAll_shouldReturnStatus2000() {
+    void getBooks_shouldReturnStatus2000() {
         var book = BookEntity.builder()
             .id(1L)
             .title("Clean Code")
@@ -49,5 +61,30 @@ class BookControllerTest {
             .exchange()
             .expectStatus()
             .isOk();
+    }
+
+    @Test
+    @WithMockUser
+    void createBook_whenNotAdmin_returnsForbidden() {
+        restTestClient.post().uri("/api/books")
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(defaulterBookRequest())
+            .exchange()
+            .expectStatus()
+            .isForbidden();
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void createBook_whenAdmin_returnsCreated() {
+        var bookResponse = BookResponse.of(defaultBookEntity());
+        when(bookService.createBook(defaulterBookRequest())).thenReturn(bookResponse);
+
+        restTestClient.post().uri("/api/books")
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(defaulterBookRequest())
+            .exchange()
+            .expectStatus()
+            .isCreated();
     }
 }
