@@ -22,6 +22,8 @@ create table if not exists users
     password VARCHAR(255) not null
 );;
 
+alter table users add column if not exists role VARCHAR(50) not null default 'USER';;
+
 create table if not exists user_books
 (
     id      BIGSERIAL primary key,
