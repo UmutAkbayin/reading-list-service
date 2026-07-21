@@ -11,7 +11,6 @@ import dev.akbayin.readinglistapp.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,6 +30,7 @@ public class UserBookService {
             .toList();
     }
 
+    @Transactional
     public UserBookResponse addBook(String username, UserBookRequest request) {
         User user = userRepository
             .findByUsername(username)
@@ -41,6 +41,11 @@ public class UserBookService {
         UserBook userBook = UserBook.of(user, book, request);
         var created = userBookRepository.save(userBook);
         return UserBookResponse.of(created);
+    }
+
+    @Transactional
+    public void removeBook(String name, String isbn) {
+        userBookRepository.deleteByUserUsernameAndBookIsbn13(name, isbn);
     }
 
     @Transactional
