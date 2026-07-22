@@ -24,6 +24,7 @@ import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultGoogleB
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookRequest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -125,6 +126,9 @@ class BookServiceTest {
     @Test
     void createBook_whenValidRequest_saveBook() {
         var bookRequest = defaulterBookRequest();
+        when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
+        when(bookRepository.save(any(BookEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
         var result = bookService.createBook(bookRequest);
 
         assertThat(result).isEqualTo(BookResponse.of(BookEntity.of(bookRequest)));
@@ -135,5 +139,17 @@ class BookServiceTest {
             .usingRecursiveComparison()
             .ignoringFields("id")
             .isEqualTo(BookEntity.of(bookRequest));
+    }
+
+    @Test
+    void createBook_whenIsbnAlreadyExists_returnsExistingBookWithoutSaving() {
+        var bookRequest = defaulterBookRequest();
+        var existingBook = defaultBookEntity();
+        when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.of(existingBook));
+
+        var result = bookService.createBook(bookRequest);
+
+        assertThat(result).isEqualTo(BookResponse.of(existingBook));
+        verify(bookRepository, never()).save(any(BookEntity.class));
     }
 }
