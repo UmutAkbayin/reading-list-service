@@ -3,6 +3,8 @@ package dev.akbayin.readinglistapp.controller;
 import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookResponse;
 import dev.akbayin.readinglistapp.service.UserBookService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,12 +29,18 @@ public class ReadingListController {
 
     private final UserBookService userBookService;
 
+    @Operation(summary = "Get the authenticated user's reading list")
     @GetMapping
     public ResponseEntity<List<UserBookResponse>> getBookList(Authentication auth) {
         var bookList = userBookService.getBookList(auth.getName());
         return ResponseEntity.ok(bookList);
     }
 
+    @Operation(
+        summary = "Add a book to the authenticated user's reading list",
+        description = "The book must already exist in the catalog — add it via POST /api/books first if needed."
+    )
+    @ApiResponse(responseCode = "404", description = "Book not found in the catalog")
     @PostMapping
     public ResponseEntity<UserBookResponse> addBook(Authentication auth, @Valid @RequestBody UserBookRequest request) {
         UserBookResponse created = userBookService.addBook(auth.getName(), request);
@@ -43,12 +51,17 @@ public class ReadingListController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @Operation(summary = "Remove a book from the authenticated user's reading list")
     @DeleteMapping("{isbn}")
     public ResponseEntity<Void> removeBook(Authentication auth, @PathVariable String isbn) {
         userBookService.removeBook(auth.getName(), isbn);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+        summary = "Clear the authenticated user's entire reading list",
+        description = "Removes every book from the caller's own reading list. Does not affect other users."
+    )
     @DeleteMapping
     public ResponseEntity<Void> clearList(Authentication auth) {
         userBookService.clearList(auth.getName());

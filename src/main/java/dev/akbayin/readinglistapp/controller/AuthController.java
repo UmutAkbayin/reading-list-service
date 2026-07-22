@@ -4,6 +4,8 @@ import dev.akbayin.readinglistapp.dto.AuthRequest;
 import dev.akbayin.readinglistapp.entity.User;
 import dev.akbayin.readinglistapp.service.TokenService;
 import dev.akbayin.readinglistapp.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,6 +28,10 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
 
+    @Operation(
+        summary = "Register a new user",
+        description = "Creates a new account with the USER role. Usernames must be unique."
+    )
     @SecurityRequirements
     @PostMapping("/register")
     public ResponseEntity<Void> register(@RequestBody AuthRequest request) {
@@ -33,6 +39,12 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    @Operation(
+        summary = "Log in and obtain a JWT",
+        description = "Validates the given username and password and returns a signed JWT bearer token "
+            + "to use as the Authorization header on subsequent requests."
+    )
+    @ApiResponse(responseCode = "401", description = "Invalid username or password")
     @SecurityRequirements
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody AuthRequest request) {

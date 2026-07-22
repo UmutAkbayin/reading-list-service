@@ -3,6 +3,8 @@ package dev.akbayin.readinglistapp.controller;
 import dev.akbayin.readinglistapp.dto.BookRequest;
 import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.service.BookService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
@@ -30,6 +32,7 @@ public class BookController {
 
     private final BookService bookService;
 
+    @Operation(summary = "List all books in the catalog")
     @SecurityRequirements
     @GetMapping
     public ResponseEntity<List<BookResponse>> getBooks() {
@@ -37,6 +40,14 @@ public class BookController {
         return ResponseEntity.ok(books);
     }
 
+    @Operation(
+        summary = "Get a book by ISBN",
+        description = "Looks up the book in the local catalog first. If not found there and a Google Books "
+            + "API key is configured, falls back to the Google Books API and caches the result for future "
+            + "lookups. If no API key is configured, the external lookup is skipped and a plain not-found "
+            + "result is returned."
+    )
+    @ApiResponse(responseCode = "404", description = "Book not found in the local catalog or Google Books")
     @SecurityRequirements
     @GetMapping("/{isbn}")
     public ResponseEntity<BookResponse> getBookByIsbn(
@@ -46,6 +57,11 @@ public class BookController {
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @Operation(
+        summary = "Add a new book to the catalog",
+        description = "Requires the ADMIN role."
+    )
+    @ApiResponse(responseCode = "403", description = "Caller does not have the ADMIN role")
     @PostMapping
     public ResponseEntity<BookResponse> createBook(
         @Valid @RequestBody BookRequest request) {
@@ -57,6 +73,11 @@ public class BookController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @Operation(
+        summary = "Delete a book from the catalog",
+        description = "Requires the ADMIN role. Deleting a book also removes it from every user's reading list."
+    )
+    @ApiResponse(responseCode = "403", description = "Caller does not have the ADMIN role")
     @DeleteMapping("{isbn}")
     public ResponseEntity<Void> deleteBook(Authentication auth,  @PathVariable String isbn) {
         bookService.deleteBook(auth.getName(), isbn);
