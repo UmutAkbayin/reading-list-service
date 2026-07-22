@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -40,11 +41,15 @@ public class BookService {
     }
 
     public Optional<BookResponse> getBookByIsbn(String isbn) {
-        log.info("Searching Google Books for ISBN: {}", isbn);
         Optional<BookEntity> book = bookRepository.findByIsbn13(isbn);
         if (book.isPresent()) {
             return Optional.of(BookResponse.of(book.get()));
         }
+        if (!StringUtils.hasText(googleBooksProperties.apiKey())) {
+            log.debug("Google Books API key not configured; skipping external lookup for ISBN: {}", isbn);
+            return Optional.empty();
+        }
+        log.info("Searching Google Books for ISBN: {}", isbn);
         return Optional.ofNullable(fetchFromGoogleBook(isbn))
             .map(GoogleBooksSearchResponse::items)
             .filter(items -> !items.isEmpty())
