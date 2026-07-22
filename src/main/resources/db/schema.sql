@@ -5,7 +5,7 @@ create table if not exists books
     publisher      VARCHAR(255),
     published_date VARCHAR(50),
     description    TEXT,
-    isbn13         VARCHAR(13),
+    isbn13         VARCHAR(13) unique,
     image_link     VARCHAR(255)
 );;
 
