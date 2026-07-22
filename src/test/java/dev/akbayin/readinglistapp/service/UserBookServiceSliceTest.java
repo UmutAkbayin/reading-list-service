@@ -1,5 +1,6 @@
 package dev.akbayin.readinglistapp.service;
 
+import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import dev.akbayin.readinglistapp.entity.BookEntity;
 import dev.akbayin.readinglistapp.entity.ReadingStatus;
 import dev.akbayin.readinglistapp.entity.User;
@@ -10,11 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 @ActiveProfiles("test")
@@ -63,6 +67,20 @@ class UserBookServiceSliceTest {
 
         assertThat(userBookRepository.findByUserUsername("alice")).isEmpty();
         assertThat(userBookRepository.findByUserUsername("bob")).hasSize(1);
+    }
+
+    @Test
+    void addBook_whenAlreadyInList_throwsConflict() {
+        User alice = persistUser("alice");
+        BookEntity book = persistBook("9780132350884");
+        entityManager.persist(userBook(alice, book));
+        entityManager.flush();
+
+        var request = new UserBookRequest("9780132350884", ReadingStatus.WANT_TO_READ, 3);
+
+        assertThatThrownBy(() -> userBookService.addBook("alice", request))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasFieldOrPropertyWithValue("statusCode", HttpStatus.CONFLICT);
     }
 
     @Test

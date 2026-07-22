@@ -41,6 +41,7 @@ public class ReadingListController {
         description = "The book must already exist in the catalog — add it via POST /api/books first if needed."
     )
     @ApiResponse(responseCode = "404", description = "Book not found in the catalog")
+    @ApiResponse(responseCode = "409", description = "Book already in the user's reading list")
     @PostMapping
     public ResponseEntity<UserBookResponse> addBook(Authentication auth, @Valid @RequestBody UserBookRequest request) {
         UserBookResponse created = userBookService.addBook(auth.getName(), request);

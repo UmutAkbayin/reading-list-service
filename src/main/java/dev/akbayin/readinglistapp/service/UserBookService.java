@@ -10,6 +10,7 @@ import dev.akbayin.readinglistapp.repository.UserBookRepository;
 import dev.akbayin.readinglistapp.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,8 +40,12 @@ public class UserBookService {
             .findByIsbn13(request.isbn13())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found: " + request.isbn13()));
         UserBook userBook = UserBook.of(user, book, request);
-        var created = userBookRepository.save(userBook);
-        return UserBookResponse.of(created);
+        try {
+            var created = userBookRepository.save(userBook);
+            return UserBookResponse.of(created);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Book already in reading list: " + request.isbn13());
+        }
     }
 
     @Transactional
