@@ -4,6 +4,7 @@ import dev.akbayin.readinglistapp.dto.AuthRequest;
 import dev.akbayin.readinglistapp.entity.User;
 import dev.akbayin.readinglistapp.service.TokenService;
 import dev.akbayin.readinglistapp.service.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +26,14 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
 
+    @SecurityRequirements
     @PostMapping("/register")
     public ResponseEntity<Void> register(@RequestBody AuthRequest request) {
         userService.createUser(request.username(), request.password());
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    @SecurityRequirements
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody AuthRequest request) {
         var auth = authenticationManager.authenticate(

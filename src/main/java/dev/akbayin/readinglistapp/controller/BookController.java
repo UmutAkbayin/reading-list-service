@@ -3,6 +3,7 @@ package dev.akbayin.readinglistapp.controller;
 import dev.akbayin.readinglistapp.dto.BookRequest;
 import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.service.BookService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +30,14 @@ public class BookController {
 
     private final BookService bookService;
 
+    @SecurityRequirements
     @GetMapping
     public ResponseEntity<List<BookResponse>> getBooks() {
         var books = bookService.getBooks();
         return ResponseEntity.ok(books);
     }
 
+    @SecurityRequirements
     @GetMapping("/{isbn}")
     public ResponseEntity<BookResponse> getBookByIsbn(
         @PathVariable @Pattern(regexp = "\\d{13}", message = "ISBN must be exactly 13 digits") String isbn) {
