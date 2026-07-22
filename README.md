@@ -58,6 +58,10 @@ Log in again after the change; the role is baked into the JWT at login time, so 
 
 `GET /api/books/{isbn}` checks the local catalog first. If the book isn't found there and `GOOGLE_BOOKS_API_KEY` is set, it falls back to the Google Books API and caches the result for future lookups. Without a key, the fallback is skipped and the endpoint returns `404` for anything not already in the local catalog.
 
+## CORS
+
+Cross-origin requests are allowed from `http://localhost:4200` by default (a typical local Angular dev server). Override with the `CORS_ALLOWED_ORIGINS` env var (comma-separated for multiple origins) if your frontend runs elsewhere.
+
 ## Running tests
 
 ```
