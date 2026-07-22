@@ -77,8 +77,8 @@ public class BookService {
     }
 
     public BookResponse createBook(@Valid BookRequest request) {
-        BookEntity book = BookEntity.of(request);
-        bookRepository.save(book);
+        BookEntity book = bookRepository.findByIsbn13(request.isbn13())
+            .orElseGet(() -> bookRepository.save(BookEntity.of(request)));
         return BookResponse.of(book);
     }
 
