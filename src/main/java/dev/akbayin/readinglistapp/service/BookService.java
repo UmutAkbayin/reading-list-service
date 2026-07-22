@@ -7,6 +7,7 @@ import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
 import dev.akbayin.readinglistapp.exception.ExternalServiceException;
 import dev.akbayin.readinglistapp.repository.BookRepository;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -74,5 +75,10 @@ public class BookService {
         BookEntity book = BookEntity.of(request);
         bookRepository.save(book);
         return BookResponse.of(book);
+    }
+
+    @Transactional
+    public void deleteBook(String name, String isbn) {
+        bookRepository.deleteByIsbn13(isbn);
     }
 }
