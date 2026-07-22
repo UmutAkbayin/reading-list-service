@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<BookEntity, Long> {
     Optional<BookEntity> findByIsbn13(String isbn13);
+
+    void deleteByIsbn13(String isbn);
 }
