@@ -1,5 +1,6 @@
 package dev.akbayin.readinglistapp.service;
 
+import dev.akbayin.readinglistapp.config.GoogleBooksProperties;
 import dev.akbayin.readinglistapp.dto.BookResponse;
 import dev.akbayin.readinglistapp.dto.GoogleBooksSearchResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
@@ -24,6 +25,7 @@ import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookR
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,6 +35,9 @@ class BookServiceTest {
 
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     RestClient restClient;
+
+    @Mock
+    GoogleBooksProperties googleBooksProperties;
 
     @InjectMocks
     BookService bookService;
@@ -62,6 +67,7 @@ class BookServiceTest {
     @Test
     void getBookByIsbn_whenGoogleReturnsNoItems_returnsEmpty() {
         when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
+        when(googleBooksProperties.apiKey()).thenReturn("test-api-key");
         when(restClient.get()
             .uri(any(Function.class))
             .retrieve()
@@ -71,6 +77,17 @@ class BookServiceTest {
         var result = bookService.getBookByIsbn(ISBN);
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getBookByIsbn_whenApiKeyNotConfigured_returnsEmptyWithoutCallingGoogle() {
+        when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
+        when(googleBooksProperties.apiKey()).thenReturn("");
+
+        var result = bookService.getBookByIsbn(ISBN);
+
+        assertThat(result).isEmpty();
+        verifyNoInteractions(restClient);
     }
 
     @Test
@@ -93,6 +110,7 @@ class BookServiceTest {
         var bookDto = BookResponse.of(book);
 
         when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
+        when(googleBooksProperties.apiKey()).thenReturn("test-api-key");
         when(restClient.get()
             .uri(any(Function.class))
             .retrieve()
