@@ -3,6 +3,7 @@ package dev.akbayin.readinglistapp.controller;
 import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookResponse;
 import dev.akbayin.readinglistapp.service.UserBookService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +34,7 @@ public class ReadingListController {
     }
 
     @PostMapping
-    public ResponseEntity<UserBookResponse> addBook(Authentication auth, @RequestBody UserBookRequest request) {
+    public ResponseEntity<UserBookResponse> addBook(Authentication auth, @Valid @RequestBody UserBookRequest request) {
         UserBookResponse created = userBookService.addBook(auth.getName(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
             .path("/{isbn}")
