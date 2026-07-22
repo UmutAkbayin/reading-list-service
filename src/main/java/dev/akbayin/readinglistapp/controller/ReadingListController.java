@@ -43,8 +43,8 @@ public class ReadingListController {
     }
 
     @DeleteMapping("{isbn}")
-    public ResponseEntity<Void> removeBook(Authentication authentication, @PathVariable String isbn) {
-        userBookService.removeBook(authentication.getName(), isbn);
+    public ResponseEntity<Void> removeBook(Authentication auth, @PathVariable String isbn) {
+        userBookService.removeBook(auth.getName(), isbn);
         return ResponseEntity.noContent().build();
     }
 
