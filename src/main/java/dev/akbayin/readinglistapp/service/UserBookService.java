@@ -1,5 +1,6 @@
 package dev.akbayin.readinglistapp.service;
 
+import dev.akbayin.readinglistapp.dto.UpdateUserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookResponse;
 import dev.akbayin.readinglistapp.entity.BookEntity;
@@ -17,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Slf4j
 @Service
@@ -62,10 +62,9 @@ public class UserBookService {
     }
 
     @Transactional
-    public void updateBook(String name, UserBookRequest request) {
-        var userBook = userBookRepository.findByUserUsernameAndBookIsbn13(name, request.isbn13()).orElseThrow(
-            () -> new NoSuchElementException("No Book found for the user with this ISBN")
-        );
+    public void updateBook(String username, String isbn, UpdateUserBookRequest request) {
+        var userBook = userBookRepository.findByUserUsernameAndBookIsbn13(username, isbn)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found in reading list: " + isbn));
 
         userBook.setRating(request.rating());
         userBook.setStatus(request.readingStatus());
