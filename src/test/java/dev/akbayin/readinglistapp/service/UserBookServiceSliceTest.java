@@ -1,5 +1,6 @@
 package dev.akbayin.readinglistapp.service;
 
+import dev.akbayin.readinglistapp.dto.UpdateUserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import dev.akbayin.readinglistapp.entity.BookEntity;
 import dev.akbayin.readinglistapp.entity.ReadingStatus;
@@ -98,6 +99,58 @@ class UserBookServiceSliceTest {
 
         assertThat(userBookRepository.findByUserUsername("alice")).isEmpty();
         assertThat(userBookRepository.findByUserUsername("bob")).hasSize(1);
+    }
+
+    @Test
+    void updateBook_whenBookInList_updatesOnlyThatEntry() {
+        User alice = persistUser("alice");
+        BookEntity book = persistBook("9780132350884");
+        BookEntity otherBook = persistBook("9780000000002");
+        entityManager.persist(userBook(alice, book));
+        entityManager.persist(userBook(alice, otherBook));
+        entityManager.flush();
+
+        userBookService.updateBook("alice", "9780132350884", new UpdateUserBookRequest(ReadingStatus.READ, 5));
+        entityManager.flush();
+        entityManager.clear();
+
+        List<UserBook> alicesBooks = userBookRepository.findByUserUsername("alice");
+        var updated = alicesBooks.stream().filter(ub -> ub.getBook().getIsbn13().equals("9780132350884")).findFirst().orElseThrow();
+        var untouched = alicesBooks.stream().filter(ub -> ub.getBook().getIsbn13().equals("9780000000002")).findFirst().orElseThrow();
+
+        assertThat(updated.getStatus()).isEqualTo(ReadingStatus.READ);
+        assertThat(updated.getRating()).isEqualTo(5);
+        assertThat(untouched.getStatus()).isEqualTo(ReadingStatus.WANT_TO_READ);
+        assertThat(untouched.getRating()).isEqualTo(3);
+    }
+
+    @Test
+    void updateBook_whenBookNotInList_throwsNotFound() {
+        persistUser("alice");
+
+        var request = new UpdateUserBookRequest(ReadingStatus.READ, 5);
+
+        assertThatThrownBy(() -> userBookService.updateBook("alice", "9780132350884", request))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasFieldOrPropertyWithValue("statusCode", HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void updateBook_doesNotAffectOtherUsersEntryForSameBook() {
+        User alice = persistUser("alice");
+        User bob = persistUser("bob");
+        BookEntity book = persistBook("9780132350884");
+        entityManager.persist(userBook(alice, book));
+        entityManager.persist(userBook(bob, book));
+        entityManager.flush();
+
+        userBookService.updateBook("alice", "9780132350884", new UpdateUserBookRequest(ReadingStatus.READ, 5));
+        entityManager.flush();
+        entityManager.clear();
+
+        var bobsBook = userBookRepository.findByUserUsername("bob").getFirst();
+        assertThat(bobsBook.getStatus()).isEqualTo(ReadingStatus.WANT_TO_READ);
+        assertThat(bobsBook.getRating()).isEqualTo(3);
     }
 
     private User persistUser(String username) {
