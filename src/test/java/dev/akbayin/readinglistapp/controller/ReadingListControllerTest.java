@@ -45,7 +45,7 @@ class ReadingListControllerTest {
     JwtDecoder jwtDecoder;
 
     @Test
-    @WithMockUser(username = "user", password = "password")
+    @WithMockUser(username = "user")
     void getBookList_shouldReturnStatus200() {
         var userBook = defaultUserBook();
         var userBookDto = UserBookResponse.of(userBook);
