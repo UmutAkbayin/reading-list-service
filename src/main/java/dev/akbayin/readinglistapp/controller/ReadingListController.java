@@ -1,5 +1,6 @@
 package dev.akbayin.readinglistapp.controller;
 
+import dev.akbayin.readinglistapp.dto.UpdateUserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookRequest;
 import dev.akbayin.readinglistapp.dto.UserBookResponse;
 import dev.akbayin.readinglistapp.service.UserBookService;
@@ -53,9 +54,11 @@ public class ReadingListController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @Operation(summary = "Update a book's reading status and rating in the authenticated user's reading list")
+    @ApiResponse(responseCode = "404", description = "Book not found in the user's reading list")
     @PutMapping("{isbn}")
-    public ResponseEntity<Void> updateBook(Authentication auth, @RequestBody UserBookRequest request) {
-        userBookService.updateBook(auth.getName(), request);
+    public ResponseEntity<Void> updateBook(Authentication auth, @PathVariable String isbn, @Valid @RequestBody UpdateUserBookRequest request) {
+        userBookService.updateBook(auth.getName(), isbn, request);
         return ResponseEntity.noContent().build();
     }
 
