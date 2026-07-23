@@ -10,13 +10,16 @@ import dev.akbayin.readinglistapp.repository.UserBookRepository;
 import dev.akbayin.readinglistapp.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserBookService {
@@ -56,5 +59,17 @@ public class UserBookService {
     @Transactional
     public void clearList(String username) {
         userBookRepository.deleteByUserUsername(username);
+    }
+
+    @Transactional
+    public void updateBook(String name, UserBookRequest request) {
+        var userBook = userBookRepository.findByUserUsernameAndBookIsbn13(name, request.isbn13()).orElseThrow(
+            () -> new NoSuchElementException("No Book found for the user with this ISBN")
+        );
+
+        userBook.setRating(request.rating());
+        userBook.setStatus(request.readingStatus());
+
+        userBookRepository.save(userBook);
     }
 }

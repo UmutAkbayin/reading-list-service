@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -50,6 +51,12 @@ public class ReadingListController {
             .buildAndExpand(created.book().isbn13())
             .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PutMapping("{isbn}")
+    public ResponseEntity<Void> updateBook(Authentication auth, @RequestBody UserBookRequest request) {
+        userBookService.updateBook(auth.getName(), request);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Remove a book from the authenticated user's reading list")
