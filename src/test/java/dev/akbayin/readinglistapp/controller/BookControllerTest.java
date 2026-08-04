@@ -20,7 +20,7 @@ import java.util.Optional;
 
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.ISBN;
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookEntity;
-import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookRequest;
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookRequest;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(BookController.class)
@@ -57,7 +57,7 @@ class BookControllerTest {
     void createBook_whenNotAdmin_returnsForbidden() {
         restTestClient.post().uri("/api/books")
             .contentType(MediaType.APPLICATION_JSON)
-            .body(defaulterBookRequest())
+            .body(defaultBookRequest())
             .exchange()
             .expectStatus()
             .isForbidden();
@@ -67,11 +67,11 @@ class BookControllerTest {
     @WithMockUser(roles = "ADMIN")
     void createBook_whenAdmin_returnsCreated() {
         var bookResponse = BookResponse.of(defaultBookEntity());
-        when(bookService.createBook(defaulterBookRequest())).thenReturn(bookResponse);
+        when(bookService.createBook(defaultBookRequest())).thenReturn(bookResponse);
 
         restTestClient.post().uri("/api/books")
             .contentType(MediaType.APPLICATION_JSON)
-            .body(defaulterBookRequest())
+            .body(defaultBookRequest())
             .exchange()
             .expectStatus()
             .isCreated();

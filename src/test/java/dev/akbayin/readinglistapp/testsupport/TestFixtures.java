@@ -31,7 +31,7 @@ public final class TestFixtures {
             .build();
     }
 
-    public static BookRequest defaulterBookRequest() {
+    public static BookRequest defaultBookRequest() {
         return new BookRequest(
             "Clean Code",
             List.of("Robert C. Martin"),

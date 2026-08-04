@@ -21,7 +21,7 @@ import java.util.function.Function;
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.ISBN;
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookEntity;
 import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultGoogleBookItem;
-import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaulterBookRequest;
+import static dev.akbayin.readinglistapp.testsupport.TestFixtures.defaultBookRequest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -125,7 +125,7 @@ class BookServiceTest {
 
     @Test
     void createBook_whenValidRequest_saveBook() {
-        var bookRequest = defaulterBookRequest();
+        var bookRequest = defaultBookRequest();
         when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.empty());
         when(bookRepository.save(any(BookEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -143,7 +143,7 @@ class BookServiceTest {
 
     @Test
     void createBook_whenIsbnAlreadyExists_returnsExistingBookWithoutSaving() {
-        var bookRequest = defaulterBookRequest();
+        var bookRequest = defaultBookRequest();
         var existingBook = defaultBookEntity();
         when(bookRepository.findByIsbn13(ISBN)).thenReturn(Optional.of(existingBook));
 
